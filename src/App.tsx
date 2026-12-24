@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { loadDashboard, type Dashboard } from './api'
 import type { Order } from './data'
+import type { Filter } from './logic'
 import { Orders } from './Orders'
 import { Overview } from './Overview'
 import { Storefront } from './Storefront'
@@ -13,6 +14,9 @@ type Page = (typeof PAGES)[number]
 export type Change = { before: Order; message: string }
 
 const NOTICE = 'Sample project. The clinic, patients and orders are made up.'
+
+const SUN = 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 1v2M12 21v2M1 12h2M21 12h2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4'
+const MOON = 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z'
 
 const icons: Record<Page, string> = {
   overview: 'M4 20V11M10 20V4M16 20v-7M22 20V8',
@@ -27,6 +31,7 @@ export function App() {
   const [theme, setTheme] = useState(document.documentElement.dataset.theme ?? 'dark')
   const [dashboard, setDashboard] = useState<Dashboard | null>(null)
   const [failed, setFailed] = useState(false)
+  const [filter, setFilter] = useState<Filter>('All')
   const [lastChange, setLastChange] = useState<Change | null>(null)
 
   function load() {
@@ -89,9 +94,12 @@ export function App() {
         </nav>
         <div className="side-end">
           <p>{NOTICE}</p>
-          <Button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+          <button type="button" className="daynight" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={theme === 'dark' ? SUN : MOON} />
+            </svg>
             {theme === 'dark' ? 'Light mode' : 'Dark mode'}
-          </Button>
+          </button>
         </div>
       </header>
 
@@ -107,9 +115,9 @@ export function App() {
         ) : !dashboard ? (
           <Loading />
         ) : page === 'orders' ? (
-          <Orders orders={dashboard.orders} onChange={changeOrder} lastChange={lastChange} onUndo={undo} />
+          <Orders filter={filter} onFilter={setFilter} orders={dashboard.orders} onChange={changeOrder} lastChange={lastChange} onUndo={undo} />
         ) : (
-          <Overview {...dashboard} />
+          <Overview {...dashboard} onPick={setFilter} />
         )}
         <p className="phone-notice">{NOTICE}</p>
       </main>

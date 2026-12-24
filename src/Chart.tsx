@@ -9,6 +9,7 @@ export function Chart({ days }: { days: Day[] }) {
   const [asTable, setAsTable] = useState(false)
   // Round the top of the chart up to the next thousand dollars.
   const top = Math.ceil(Math.max(...days.map((day) => day.sales)) / 1000) * 1000
+  const best = days.reduce((high, row, i) => (row.sales > days[high].sales ? i : high), 0)
   const day = picked === null ? null : days[picked]
 
   function onKeyDown(event: KeyboardEvent) {
@@ -23,7 +24,7 @@ export function Chart({ days }: { days: Day[] }) {
   return (
     <div className="chart">
       <div className="chart-head">
-        <h2>Sales by day</h2>
+        <h3>Sales by day</h3>
         <Button aria-pressed={asTable} onClick={() => setAsTable(!asTable)}>Show as table</Button>
       </div>
 
@@ -53,7 +54,7 @@ export function Chart({ days }: { days: Day[] }) {
           <div className="bars" aria-hidden="true">
             {days.map((row, i) => (
               <div key={row.date} className={i === picked ? 'slot picked' : 'slot'} onPointerEnter={() => setPicked(i)} onPointerDown={() => setPicked(i)}>
-                <i style={{ height: `${(row.sales / top) * 100}%` }} />
+                <i style={{ height: `${(row.sales / top) * 100}%` }}>{i === best && picked === null && <b>Best day</b>}</i>
               </div>
             ))}
           </div>

@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react'
-import { STAGES, type Order } from './data'
+import { useEffect, useRef, type CSSProperties } from 'react'
+import { Bottle } from './Bottle'
+import { PLAN_COLORS, STAGES, type Order } from './data'
 import { money, nextStage, shortDate } from './logic'
 import { Button } from './ui'
 
@@ -33,12 +34,13 @@ export function OrderPanel({ order, onChange, message, onUndo, onClose }: Props)
       onClick={(e) => { if (e.target === dialog.current) dialog.current.close() }}
     >
       <div className="panel-body">
-        <div className="panel-head">
-          <div>
-            <h2 id="panel-title">{order.patient}</h2>
-            <p className="quiet">Order #{order.id}, {order.city}</p>
-          </div>
+        <div className="panel-art" style={{ '--plan': PLAN_COLORS[order.plan] } as CSSProperties}>
           <Button onClick={() => dialog.current?.close()}>Close</Button>
+          <Bottle color={PLAN_COLORS[order.plan]} label={order.plan.replace(' plan', '')} />
+        </div>
+        <div>
+          <h2 id="panel-title">{order.patient}</h2>
+          <p className="quiet">Order #{order.id}, {order.city}</p>
         </div>
 
         {order.problem && <p className="alert"><strong>Needs your help</strong>{order.problem}</p>}

@@ -14,6 +14,13 @@ export type Order = {
   problem?: string // set when a person at the clinic has to step in
 }
 
+export const PLAN_COLORS: Record<string, string> = {
+  'Skin plan': '#e0683f',
+  'Sleep plan': '#7f62b8',
+  'Hair plan': '#2f9278',
+  'Allergy plan': '#e5a52d',
+}
+
 export type Day = { date: string; orders: number; sales: number }
 
 export const orders: Order[] = [

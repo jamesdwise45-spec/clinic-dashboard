@@ -1,10 +1,14 @@
 import { useState } from 'react'
+import { Bottle } from './Bottle'
 import { Chart } from './Chart'
-import { STAGES, type Day, type Order } from './data'
-import { money, summarize } from './logic'
+import { PLAN_COLORS, type Day, type Order } from './data'
+import { money, summarize, type Filter } from './logic'
+import { Street } from './Street'
 import { Choice, StageCapsule } from './ui'
 
-export function Overview({ orders, days }: { orders: Order[]; days: Day[] }) {
+type Props = { orders: Order[]; days: Day[]; onPick: (filter: Filter) => void }
+
+export function Overview({ orders, days, onPick }: Props) {
   const [range, setRange] = useState<'7 days' | '30 days'>('30 days')
   const length = range === '7 days' ? 7 : 30
   const totals = summarize(days, length)
@@ -12,54 +16,45 @@ export function Overview({ orders, days }: { orders: Order[]; days: Day[] }) {
 
   return (
     <>
-      <div className="page-head">
-        <h1>Overview</h1>
-        <Choice label="Time range" name="range" options={['7 days', '30 days']} value={range} onChange={setRange} />
-      </div>
-
-      <section className="card sales" aria-label="Sales and orders">
-        <div className="totals">
-          <Total label="Sales" value={money(totals.sales.value)} change={totals.sales.change} length={length} big />
-          <Total label="Orders" value={totals.orders.value.toLocaleString('en-US')} change={totals.orders.change} length={length} />
-          <Total label="Average order" value={money(totals.average.value, true)} change={totals.average.change} length={length} />
-        </div>
-        <Chart days={days.slice(-length)} />
+      <section className="scene" aria-labelledby="scene-title">
+        <div className="sky" aria-hidden="true"><i /><i /><i /></div>
+        <h1 id="scene-title">{stuck.length ? `${stuck.length} ${stuck.length === 1 ? 'order needs' : 'orders need'} your help` : 'Every order is on track'}</h1>
+        <p>{orders.length} recent orders, from checkout to front door.</p>
+        <Street orders={orders} onPick={onPick} />
       </section>
 
       <div className="two">
+        <section className="card" aria-labelledby="sales-title">
+          <div className="card-head">
+            <h2 id="sales-title">Sales</h2>
+            <Choice label="Time range" name="range" options={['7 days', '30 days']} value={range} onChange={setRange} />
+          </div>
+          <div className="totals">
+            <Total label="Total sales" value={money(totals.sales.value)} change={totals.sales.change} length={length} big />
+            <Total label="Orders" value={totals.orders.value.toLocaleString('en-US')} change={totals.orders.change} length={length} />
+            <Total label="Average order" value={money(totals.average.value, true)} change={totals.average.change} length={length} />
+          </div>
+          <Chart days={days.slice(-length)} />
+        </section>
+
         <section className="card" aria-labelledby="help-title">
           <h2 id="help-title">Needs your help</h2>
           {stuck.length === 0 && <p className="quiet">Nothing is stuck right now.</p>}
           <ul className="stuck">
             {stuck.map((order) => (
               <li key={order.id}>
+                <Bottle color={PLAN_COLORS[order.plan]} />
                 <div>
                   <strong>{order.problem}</strong>
-                  <span className="quiet">{order.patient}, order #{order.id}</span>
+                  <span className="quiet">{order.patient}, #{order.id}</span>
+                  <StageCapsule stage={order.stage} problem />
                 </div>
-                <StageCapsule stage={order.stage} problem />
               </li>
             ))}
           </ul>
-          <a className="link" href="#orders">See all orders</a>
-        </section>
-
-        <section className="card" aria-labelledby="where-title">
-          <h2 id="where-title">Where recent orders are</h2>
-          <ol className="stages">
-            {STAGES.map((stage) => {
-              const count = orders.filter((order) => order.stage === stage).length
-              return (
-                <li key={stage}>
-                  <span>{stage}</span>
-                  <span className="pills" aria-hidden="true">
-                    {Array.from({ length: count }, (_, i) => <i key={i} />)}
-                  </span>
-                  <strong>{count}</strong>
-                </li>
-              )
-            })}
-          </ol>
+          <a className="link" href="#orders" onClick={() => onPick(stuck.length ? 'Needs help' : 'All')}>
+            {stuck.length ? 'Fix these orders' : 'See all orders'}
+          </a>
         </section>
       </div>
     </>
@@ -74,7 +69,7 @@ function Total(props: { label: string; value: string; change: number | null; len
       <strong>{props.value}</strong>
       {change !== null && (
         <span className={change < 0 ? 'down' : change > 0 ? 'up' : 'quiet'}>
-          {change === 0 ? 'Same as' : `${change > 0 ? 'Up' : 'Down'} ${Math.abs(change)}% from`} the {props.length} days before
+          {change === 0 ? 'Same as' : `${change > 0 ? 'Up' : 'Down'} ${Math.abs(change)}% on`} prior {props.length} days
         </span>
       )}
     </div>

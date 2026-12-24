@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Change } from './App'
-import { STAGES, type Order } from './data'
+import { Bottle } from './Bottle'
+import { PLAN_COLORS, STAGES, type Order } from './data'
 import { findOrders, money, shortDate, type Filter } from './logic'
 import { OrderPanel } from './OrderPanel'
 import { Button, Choice, StageCapsule } from './ui'
@@ -9,13 +10,14 @@ const FILTERS: Filter[] = ['All', 'Needs help', ...STAGES]
 
 type Props = {
   orders: Order[]
+  filter: Filter
+  onFilter: (filter: Filter) => void
   onChange: (before: Order, part: Partial<Order>, message: string) => void
   lastChange: Change | null
   onUndo: () => void
 }
 
-export function Orders({ orders, onChange, lastChange, onUndo }: Props) {
-  const [filter, setFilter] = useState<Filter>('All')
+export function Orders({ orders, filter, onFilter, onChange, lastChange, onUndo }: Props) {
   const [search, setSearch] = useState('')
   const [openId, setOpenId] = useState<number | null>(null)
   const shown = findOrders(orders, filter, search)
@@ -28,7 +30,7 @@ export function Orders({ orders, onChange, lastChange, onUndo }: Props) {
         <input type="search" aria-label="Search orders" placeholder="Search name, plan or order number" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
       <div className="filters">
-        <Choice label="Show orders" name="filter" options={FILTERS} value={filter} onChange={setFilter} />
+        <Choice label="Show orders" name="filter" options={FILTERS} value={filter} onChange={onFilter} />
       </div>
 
       <section className="card orders" aria-label="Order list">
@@ -36,7 +38,7 @@ export function Orders({ orders, onChange, lastChange, onUndo }: Props) {
           <div className="message">
             <h2>No orders match</h2>
             <p>Try a different name, or clear the search and filter.</p>
-            <Button onClick={() => { setFilter('All'); setSearch('') }}>Show all orders</Button>
+            <Button onClick={() => { onFilter('All'); setSearch('') }}>Show all orders</Button>
           </div>
         ) : (
           <table>
@@ -53,10 +55,15 @@ export function Orders({ orders, onChange, lastChange, onUndo }: Props) {
               {shown.map((order) => (
                 <tr key={order.id}>
                   <td>
-                    <button type="button" className="row-button" onClick={() => setOpenId(order.id)}>
-                      {order.patient}
-                    </button>
-                    <span className="quiet">#{order.id}<span className="narrow">{order.plan}</span></span>
+                    <div className="who">
+                      <Bottle color={PLAN_COLORS[order.plan]} />
+                      <div>
+                        <button type="button" className="row-button" onClick={() => setOpenId(order.id)}>
+                          {order.patient}
+                        </button>
+                        <span className="quiet">#{order.id}<span className="narrow">{order.plan}</span></span>
+                      </div>
+                    </div>
                   </td>
                   <td className="wide">{order.plan}</td>
                   <td>

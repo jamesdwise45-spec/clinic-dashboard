@@ -36,6 +36,15 @@ test('a search with no matches offers a way back', async () => {
   expect(screen.getByRole('button', { name: 'Nadia Brandt' })).toBeInTheDocument()
 })
 
+test('a stop on the street opens the orders waiting there', async () => {
+  render(<App />)
+  const user = userEvent.setup()
+  await user.click(await screen.findByRole('link', { name: /Pharmacy/ }))
+  expect(await screen.findByRole('radio', { name: 'Pharmacy' })).toBeChecked()
+  expect(screen.getByRole('button', { name: 'Rosa Whitlock' })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Nadia Brandt' })).toBeNull()
+})
+
 test('the chart can be read with the arrow keys', async () => {
   render(<App />)
   const user = userEvent.setup()

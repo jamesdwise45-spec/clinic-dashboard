@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
+import { Bottle } from './Bottle'
 import { readableText } from './logic'
 import { Button, Choice, Field } from './ui'
 
@@ -16,9 +17,13 @@ const START = {
   button: 'Start your visit',
   color: COLORS.Pine,
   corners: 'Soft' as keyof typeof CORNERS,
+  hero: 'Bold' as 'Soft' | 'Bold',
   prices: true,
 }
 type Settings = typeof START
+
+/** A pretend web address. ".example" is reserved, so it can never be a real site. */
+const address = (name: string) => `${name.toLowerCase().replace(/[^a-z0-9]/g, '') || 'yourclinic'}.example`
 
 function savedSettings(): Settings {
   try {
@@ -82,6 +87,10 @@ export function Storefront() {
           </fieldset>
 
           <div>
+            <p className="field-label">Top section</p>
+            <Choice label="Top section" name="hero" options={['Soft', 'Bold']} value={shop.hero} onChange={(hero) => change({ hero })} />
+          </div>
+          <div>
             <p className="field-label">Corners</p>
             <Choice label="Corners" name="corners" options={['Square', 'Soft', 'Round']} value={shop.corners} onChange={(corners) => change({ corners })} />
           </div>
@@ -93,44 +102,31 @@ export function Storefront() {
         </form>
 
         <section className={size === 'Phone' ? 'stage stage-phone' : 'stage'} aria-label="Storefront preview">
-          <div className="shop" style={look}>
-            <p className="shop-name">{shop.name || 'Your clinic'}</p>
-            <div className="shop-hero">
-              <div>
-                <h2>{shop.headline || 'Your headline'}</h2>
-                <p>Answer a few questions, hear back from a clinician, and get your plan by mail.</p>
-                <span className="shop-button">{shop.button || 'Button text'}</span>
+          <div className="frame">
+            <p className="address" aria-hidden="true"><i /><i /><i /><span>{address(shop.name)}</span></p>
+            <div className={shop.hero === 'Bold' ? 'shop shop-bold' : 'shop'} style={look}>
+              <div className="shop-hero">
+                <p className="shop-name">{shop.name || 'Your clinic'}</p>
+                <div className="shop-words">
+                  <h2>{shop.headline || 'Your headline'}</h2>
+                  <p>Answer a few questions, hear back from a clinician, and get your plan by mail.</p>
+                  <span className="shop-button">{shop.button || 'Button text'}</span>
+                </div>
+                <div className="shop-art"><Bottle color="var(--shop-bottle)" label={shop.name} /></div>
               </div>
-              <Bottle label={shop.name} />
+              <ul className="shop-plans">
+                {PLANS.map((plan) => (
+                  <li key={plan.name}>
+                    <span className="shop-pack"><Bottle color="var(--shop)" /></span>
+                    <strong>{plan.name}</strong>
+                    {shop.prices && <span>${plan.price} a month</span>}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul className="shop-plans">
-              {PLANS.map((plan) => (
-                <li key={plan.name}>
-                  <strong>{plan.name}</strong>
-                  {shop.prices && <span>${plan.price} a month</span>}
-                </li>
-              ))}
-            </ul>
           </div>
         </section>
       </div>
     </>
-  )
-}
-
-/** A drawing, not a photo, so it can take the clinic's own color. Long names become an initial. */
-function Bottle({ label }: { label: string }) {
-  return (
-    <svg className="bottle" viewBox="0 0 200 240" aria-hidden="true">
-      <ellipse cx="100" cy="222" rx="82" ry="10" className="b-shadow" />
-      <rect x="56" y="18" width="88" height="38" rx="7" className="b-cap" />
-      {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M${64 + i * 9} 24v26`} className="b-ridge" />)}
-      <path d="M50 74q0-14 14-14h72q14 0 14 14v132q0 16-16 16H66q-16 0-16-16z" className="b-body" />
-      <rect x="50" y="98" width="100" height="84" className="b-label" />
-      <text x="100" y="128" textAnchor="middle">{label.length > 11 ? label[0] : label}</text>
-      <path d="M66 146h68M66 158h46" className="b-line" />
-      <path d="M62 70v144" className="b-shine" />
-      <g transform="rotate(-24 164 210)"><rect x="142" y="201" width="46" height="19" rx="9.5" className="b-cap" /><path d="M165 201h13.5a9.5 9.5 0 0 1 0 19H165z" className="b-body" /></g>
-    </svg>
   )
 }
