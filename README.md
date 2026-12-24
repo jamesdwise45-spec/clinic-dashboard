@@ -2,6 +2,8 @@
 
 A sample dashboard for a made-up online clinic, built with React and TypeScript.
 
+**[Try the live demo](https://jamesdwise45-spec.github.io/clinic-dashboard/)**
+
 ![Overview screen in dark mode](docs/overview.png)
 
 ## What it does
